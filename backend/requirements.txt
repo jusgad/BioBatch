@@ -1,0 +1,15 @@
+# Framework Web y API
+Django>=4.2,<5.0          # Framework principal de alto nivel
+djangorestframework>=3.14 # Kit de herramientas para construir Web APIs
+django-cors-headers>=4.0  # Manejo de Cross-Origin Resource Sharing (CORS)
+drf-yasg>=1.21            # Generador de documentación Swagger/OpenAPI real-time
+
+# Base de Datos
+psycopg2-binary>=2.9      # Adaptador de base de datos PostgreSQL
+
+# Utilidades
+Markdown>=3.4             # Soporte para Markdown (usado por browsable API)
+django-filter>=23.0       # Filtrado avanzado de querysets
+
+# Servidor de Aplicaciones (Producción)
+gunicorn>=20.1            # Servidor HTTP WSGI para UNIX
