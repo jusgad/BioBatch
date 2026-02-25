@@ -94,4 +94,4 @@ Al finalizar pasos críticos (como un pesaje o cierre de lote), aparecerá una v
 
 ---
 
-**Soporte Técnico**: Extensión 5555 o `soporte@biopharma-plant.com`
+**Soporte Técnico**: Extensión 5555 o `jusga.adarve@gmail.com`
