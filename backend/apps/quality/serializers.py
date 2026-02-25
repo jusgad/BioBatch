@@ -24,9 +24,9 @@ class BatchReleaseSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         user = request.user
         
-        # 1. Validar Rol (Solo QA_MANAGER)
-        if user.role != 'QA_MANAGER':
-            raise serializers.ValidationError({"detail": "Solo el Gerente de Calidad puede liberar lotes."})
+        # 1. Validar Rol (Solo QUIMICO / CALIDAD)
+        if user.role != 'QUIMICO':
+            raise serializers.ValidationError({"detail": "Solo Químico / Calidad puede liberar lotes."})
 
         # 2. Validar Existencia del Lote
         try:
@@ -51,7 +51,7 @@ class BatchReleaseSerializer(serializers.ModelSerializer):
         user = self.context['request'].user
         password = validated_data.pop('password')
         reason = validated_data.pop('reason')
-        batch = validated_data.pop('batch_id') # remove from dict, already in production_order
+        batch = validated_data.pop('batch_id') # Eliminar del dict, ya está en production_order
         production_order = validated_data['production_order']
         
         # 1. Crear Firma Electrónica
@@ -64,9 +64,9 @@ class BatchReleaseSerializer(serializers.ModelSerializer):
         # Necesitamos que signature sea null=True temporalmente o creamos firma antes.
         # Dado que signature es OneToOne y required, lo crearemos en orden.
         
-        # Correct approach for atomic transaction:
-        # Create Signature first (placeholder object id or actual object)
-        # Django GenericForeignKey needs an id.
+        # Enfoque correcto para la transacción atómica:
+        # Crear la Firma primero (id de objeto provisional o objeto real)
+        # Django GenericForeignKey necesita un id.
         
         # Vamos a guardar el BatchRelease primero, permitiendo que Signature se cree y enlace.
         # Ajuste en modelo: Signature puede ser null momentaneamente o creamos junto.

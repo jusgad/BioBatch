@@ -13,33 +13,44 @@ class IsSystemAdmin(permissions.BasePermission):
 
 class IsQualityManager(permissions.BasePermission):
     """
-    Sólo permite acceso a usuarios con rol QA_MANAGER o ADMIN.
+    Sólo permite acceso a usuarios con rol QUIMICO o ADMIN.
     """
     def has_permission(self, request, view):
         return (
             request.user and 
             request.user.is_authenticated and 
-            request.user.role in ['QA_MANAGER', 'ADMIN']
+            request.user.role in ['QUIMICO', 'ADMIN']
         )
 
-class IsProductionManager(permissions.BasePermission):
+class IsBodega(permissions.BasePermission):
     """
-    Sólo permite acceso a usuarios con rol PRODUCTION_MANAGER o ADMIN.
+    Sólo permite acceso a usuarios con rol BODEGA, QUIMICO o ADMIN.
     """
     def has_permission(self, request, view):
         return (
             request.user and 
             request.user.is_authenticated and 
-            request.user.role in ['PRODUCTION_MANAGER', 'ADMIN']
+            request.user.role in ['BODEGA', 'QUIMICO', 'ADMIN']
         )
 
-class IsOperator(permissions.BasePermission):
+class BodegaCannotEditQuimicoData(permissions.BasePermission):
     """
-    Permite acceso a OPERATOR, PRODUCTION_MANAGER y ADMIN.
+    Garantiza que un usuario con rol BODEGA reciba un 403 Forbidden 
+    si intenta modificar (PUT/PATCH/DELETE) un registro creado, 
+    firmado o perteneciente al dominio del QUIMICO.
     """
-    def has_permission(self, request, view):
-        return (
-            request.user and 
-            request.user.is_authenticated and 
-            request.user.role in ['OPERATOR', 'PRODUCTION_MANAGER', 'ADMIN']
-        )
+    def has_object_permission(self, request, view, obj):
+        if request.user and request.user.role == 'BODEGA':
+            if request.method in ['PUT', 'PATCH', 'DELETE']:
+                # Aquí definimos la regla de dominio de Químico
+                owner = None
+                if hasattr(obj, 'created_by'):
+                    owner = obj.created_by
+                elif hasattr(obj, 'released_by'): # Para objetos de calidad
+                    owner = obj.released_by
+                elif hasattr(obj, 'owner'):
+                    owner = obj.owner
+
+                if owner and hasattr(owner, 'role') and owner.role == 'QUIMICO':
+                    return False # 403 Forbidden
+        return True

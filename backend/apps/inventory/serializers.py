@@ -23,7 +23,7 @@ class InventoryItemSerializer(serializers.ModelSerializer):
             'quantity', 'status', 'location_code', 'expiry_date', 
             'batch_supplier', 'password', 'reason', 'updated_at'
         ]
-        read_only_fields = ['id', 'updated_at', 'lpn'] # LPN usually immutable after creation
+        read_only_fields = ['id', 'updated_at', 'lpn'] # LPN usualmente es inmutable tras la creación
 
     def validate(self, data):
         """
@@ -33,16 +33,16 @@ class InventoryItemSerializer(serializers.ModelSerializer):
             new_status = data.get('status')
             old_status = self.instance.status
             
-            # Regla: Solo se puede pasar a ACCEPTED si se tiene firma de QA_MANAGER
+            # Regla: Solo se puede pasar a ACCEPTED si se tiene firma de QUIMICO
             if new_status == 'ACCEPTED' and old_status != 'ACCEPTED':
                 user = self.context['request'].user
                 password = data.get('password')
                 reason = data.get('reason')
 
                 # 1. Verificar Rol
-                if user.role != 'QA_MANAGER':
+                if user.role != 'QUIMICO':
                     raise serializers.ValidationError(
-                        {"status": "Solo el Gerente de Calidad (QA_MANAGER) puede aprobar material."}
+                        {"status": "Solo Químico / Calidad (QUIMICO) puede aprobar material."}
                     )
 
                 # 2. Verificar Credenciales (Firma)

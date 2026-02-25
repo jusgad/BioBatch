@@ -32,6 +32,9 @@ class ALCOAModel(models.Model):
     # Soft Delete: En lugar de borrar, marcamos como inactivo.
     is_active = models.BooleanField(default=True, help_text="Indica si el registro está activo (Soft Delete)")
 
+    # Bloqueo Optimista (Optimistic Locking) para prevenir Race Conditions
+    version = models.IntegerField(default=1, help_text="Versión del registro para control de concurrencia")
+
     class Meta:
         abstract = True
 
@@ -40,7 +43,27 @@ class ALCOAModel(models.Model):
         Sobrescribe el método delete para evitar borrado físico.
         """
         self.is_active = False
-        self.save(update_fields=['is_active', 'updated_at'])
+        self.save(update_fields=['is_active', 'updated_at', 'version'])
+
+    def save(self, *args, **kwargs):
+        """
+        Sobrescribe save para implementar bloqueo optimista.
+        """
+        if self.pk:
+            # Si el registro existe, obtenemos la versión actual en DB
+            current_db_version = type(self).objects.get(pk=self.pk).version
+            if self.version != current_db_version:
+                # La versión en memoria es distinta a la de BD -> Race Condition
+                raise ValueError(f"Conflicto de Concurrencia (Race Condition): El registro fue modificado por otro usuario. Recarga los datos. Versión DB: {current_db_version}, Versión Memoria: {self.version}")
+            # Incrementamos la versión para este guardado
+            self.version += 1
+            
+            # Aseguramos que 'version' vaya en update_fields si se usa
+            update_fields = kwargs.get('update_fields')
+            if update_fields and 'version' not in update_fields:
+                kwargs['update_fields'] = set(update_fields) | {'version'}
+
+        super().save(*args, **kwargs)
 
 class AuditLog(models.Model):
     """

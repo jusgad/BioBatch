@@ -13,22 +13,22 @@ class IsSystemAdmin(permissions.BasePermission):
 
 class IsQualityManager(permissions.BasePermission):
     """
-    Permite acceso solo al QA Manager (ej. para liberar lotes).
+    Permite acceso solo al rol Químico / Calidad (ej. para liberar lotes).
     """
     def has_permission(self, request, view):
         return bool(
             request.user and 
             request.user.is_authenticated and 
-            request.user.role == 'QA_MANAGER'
+            request.user.role == 'QUIMICO'
         )
 
-class IsProductionManager(permissions.BasePermission):
+class IsBodega(permissions.BasePermission):
     """
-    Permite acceso solo al Gerente de Producción.
+    Permite acceso solo al personal de Bodega / Almacén.
     """
     def has_permission(self, request, view):
         return bool(
             request.user and 
             request.user.is_authenticated and 
-            request.user.role == 'PRODUCTION_MANAGER'
+            request.user.role == 'BODEGA'
         )

@@ -11,16 +11,14 @@ class CustomUser(AbstractUser, ALCOAModel):
     Django usa is_active para login, asi que es compatible.
     """
     class Roles(models.TextChoices):
-        ADMIN = 'ADMIN', _('Administrador del Sistema')
-        QA_MANAGER = 'QA_MANAGER', _('Gerente de Calidad')
-        PRODUCTION_MANAGER = 'PRODUCTION_MANAGER', _('Gerente de Producción')
-        OPERATOR = 'OPERATOR', _('Operario')
-        AUDITOR = 'AUDITOR', _('Auditor')
+        ADMIN = 'ADMIN', _('Administrador')
+        QUIMICO = 'QUIMICO', _('Químico / Calidad')
+        BODEGA = 'BODEGA', _('Bodega / Almacén')
 
     role = models.CharField(
         max_length=20, 
         choices=Roles.choices, 
-        default=Roles.OPERATOR,
+        default=Roles.BODEGA,
         help_text=_("Rol funcional para Segregación de Funciones (SoD)")
     )
     

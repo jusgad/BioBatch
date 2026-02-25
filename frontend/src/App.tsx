@@ -1,5 +1,6 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { useIdleTimeout } from './hooks/useIdleTimeout';
 
 // Componentes Placeholder para los Módulos (En producción importarían los reales)
 const Layout = () => <div className="p-4"><h1 className="text-xl font-bold mb-4">BioBatch v1.0</h1><Outlet /></div>;
@@ -15,6 +16,9 @@ const LimsDashboard = () => <div>LIMS - Control de Calidad y Muestras</div>;
 const EqmsDashboard = () => <div>eQMS - Gestión Documental y Normativa</div>;
 
 function App() {
+    // Implementar auto-logout a los 5 minutos (300000ms) de inactividad
+    useIdleTimeout(300000);
+
     return (
         <Routes>
             {/* Rutas Públicas */}
@@ -51,7 +55,7 @@ function App() {
                     <Route path="/eqms" element={<EqmsDashboard />} />
                 </Route>
 
-                {/* Default Route */}
+                {/* Ruta por Defecto */}
                 <Route path="/" element={<Home />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
